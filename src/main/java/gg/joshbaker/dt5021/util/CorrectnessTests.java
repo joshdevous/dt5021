@@ -47,8 +47,31 @@ public final class CorrectnessTests {
         singleInsertAndUpsert(factory.create());
         absentKeySentinel(factory.create());
         reinsertAfterDelete(factory.create());
+        negativeKeys(factory.create());
         bulkInsertAndLookup(factory.create(), 5000);
         deleteEveryKey(factory.create(), 300);
+    }
+
+    /**
+     * Bulk test data is drawn from {@code 0..n-1}, so negative keys never
+     * exercise the structures otherwise. For {@link IntHashMap} that matters:
+     * {@code homeIndex} sign-extends the {@code int} key into a {@code long}
+     * before the Fibonacci multiply, then takes the top bits via unsigned
+     * shift. A sign-handling bug would surface here and nowhere else.
+     */
+    private static void negativeKeys(IntMap m) {
+        int[] keys = {-1, -100, -42, Integer.MIN_VALUE, Integer.MAX_VALUE};
+        for (int k : keys) {
+            check(m.insert(k, TestData.valueFor(k)), "negative: each insert is new");
+        }
+        check(m.size() == keys.length, "negative: size matches insert count");
+        for (int k : keys) {
+            check(m.get(k) == TestData.valueFor(k), "negative: each key reads back");
+        }
+        for (int k : keys) {
+            check(m.delete(k), "negative: each delete returns true");
+        }
+        check(m.size() == 0, "negative: empty after deleting all");
     }
 
     private static void emptyState(IntMap m) {

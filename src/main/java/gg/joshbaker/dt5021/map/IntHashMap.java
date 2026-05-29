@@ -11,6 +11,16 @@ package gg.joshbaker.dt5021.map;
  *       cache-friendly. There are no per-entry node objects, so the only
  *       allocation is the occasional resize. That is the deliberate contrast
  *       with the tree, which allocates a node on every insert.</li>
+ *   <li><b>Linear probing, accepting primary clustering.</b> Consecutive
+ *       occupied slots tend to merge into runs that grow non-linearly with
+ *       load: any key that hashes into a run lengthens it, accelerating its
+ *       own future growth. This is the canonical weakness of linear probing
+ *       against quadratic probing or double hashing, paid via an average
+ *       probe length of roughly {@code 0.5 * (1 + 1/(1 - load))}. The trade
+ *       is cache locality — walking a run touches contiguous memory, which
+ *       the irregular step patterns of the alternatives do not. Capping
+ *       {@code maxLoad} around 0.7 keeps the clustering manageable so the
+ *       cache-locality win dominates.</li>
  *   <li><b>Power-of-two capacity.</b> Lets the home slot and probe wraparound
  *       use a bit-mask / shift instead of a costly {@code %} operation.</li>
  *   <li><b>Fibonacci (multiplicative) hashing.</b> The index is the top
