@@ -15,6 +15,12 @@ application {
     mainClass = 'gg.joshbaker.dt5021.Main'
 }
 
+jar {
+    manifest {
+        attributes 'Main-Class': application.mainClass.get()
+    }
+}
+
 tasks.named('run') {
     standardInput = System.in
     if (project.hasProperty('jvmArgs')) {
