@@ -1,0 +1,23 @@
+plugins {
+    id 'application'
+}
+
+group = 'gg.joshbaker'
+version = '1.0.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+application {
+    mainClass = 'gg.joshbaker.dt5021.Main'
+}
+
+tasks.named('run') {
+    standardInput = System.in
+    if (project.hasProperty('jvmArgs')) {
+        jvmArgs = project.jvmArgs.toString().split('\\s+').toList()
+    }
+}
